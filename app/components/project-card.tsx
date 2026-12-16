@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { REVEAL_MARGIN } from "app/components/timeline";
 
 interface ProjectCardProps {
   name: string;
@@ -33,7 +34,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     <motion.article
       initial={{ opacity: 0, y: 8 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
+      viewport={{ once: true, margin: REVEAL_MARGIN }}
       transition={{ duration: 0.4, delay: Math.min(index, 5) * 0.05, ease: EASE }}
       className={`card overflow-hidden flex flex-col ${featured ? "md:col-span-2" : ""}`}
     >

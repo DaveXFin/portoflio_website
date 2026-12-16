@@ -2,6 +2,7 @@ import WorkExperienceCard from "app/components/experience";
 import ProfileHeader from "app/components/profile-header";
 import { Timeline, TimelineItem } from "app/components/timeline";
 import ProjectCard from "app/components/project-card";
+import TranslationDemo from "app/components/translation-demo";
 
 export default function Page() {
   const experiences = [
@@ -24,6 +25,7 @@ export default function Page() {
       company: "European Medicines Agency",
       period: "2023.10 – 2025.06",
       logoUrl: "",
+      demo: <TranslationDemo />,
       description: [
         "Designed and implemented an in-house document translation platform, reducing translation turnaround time from days to minutes and saving 120k euros annually in administrative costs.",
         "Developed a pharmaceutical phonetic calculation algorithm calculation enable it to be quantified for comparison across other pharmaceutical names, improving accuracy in internal workflows and reduced the manual labor up to 90%.",
@@ -125,6 +127,7 @@ export default function Page() {
               description={exp.description}
               details={exp.details}
               logoUrl={exp.logoUrl || undefined}
+              demo={"demo" in exp ? exp.demo : undefined}
             />
           </TimelineItem>
         ))}

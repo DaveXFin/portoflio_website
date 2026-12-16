@@ -5,6 +5,7 @@ A reusable Work Experience Card component for displaying job roles with title, c
 
 import React, { useId, useState } from "react";
 import { motion } from "framer-motion";
+import { REVEAL_MARGIN } from "app/components/timeline";
 
 interface WorkExperienceCardProps {
   title: string;
@@ -13,6 +14,8 @@ interface WorkExperienceCardProps {
   description: string[];
   details?: string;
   logoUrl?: string;
+  /** Optional visual shown at the top of the expanded details */
+  demo?: React.ReactNode;
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -24,6 +27,7 @@ const WorkExperienceCard: React.FC<WorkExperienceCardProps> = ({
   description,
   details,
   logoUrl,
+  demo,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const detailsId = useId();
@@ -33,7 +37,7 @@ const WorkExperienceCard: React.FC<WorkExperienceCardProps> = ({
     <motion.article
       initial={{ opacity: 0, y: 8 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
+      viewport={{ once: true, margin: REVEAL_MARGIN }}
       transition={{ duration: 0.4, ease: EASE }}
       className={`card p-6 ${details ? "card-interactive" : ""}`}
       onClick={details ? toggle : undefined}
@@ -75,6 +79,7 @@ const WorkExperienceCard: React.FC<WorkExperienceCardProps> = ({
               transition={{ duration: 0.3, ease: EASE }}
               className="card-divider mt-4 pt-4"
             >
+              {demo && <div className="mb-4">{demo}</div>}
               <p className="card-text text-[15px] leading-6">{details}</p>
             </motion.div>
           )}

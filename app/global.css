@@ -188,31 +188,20 @@ html:not(.dark) body {
   width: 9px;
 }
 
+/* Runs from this item's dot to the next one: 32px row gap plus 36px to its dot */
 .timeline-line {
   position: absolute;
   left: 4px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background-color: var(--timeline-line);
-}
-
-/* A marker only spans its own row, so reach across the gap to the next item */
-.timeline-item:not(:last-child) .timeline-line {
-  bottom: -32px;
-}
-
-.timeline-line.is-first {
   top: 36px;
+  bottom: -68px;
+  width: 1px;
 }
 
-.timeline-line.is-last {
-  bottom: auto;
-  height: 36px;
-}
-
-.timeline-line.hidden {
-  display: none;
+.timeline-line-fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--timeline-line);
+  transform-origin: top;
 }
 
 .timeline-dot {
@@ -355,6 +344,104 @@ html:not(.dark) body {
 
 .profile-image {
   border: 1px solid var(--card-line);
+}
+
+/* Translation mockup shown inside an expanded experience card */
+.demo-frame {
+  border: 1px solid var(--card-line);
+  border-radius: 8px;
+  background-color: var(--card-raised);
+  padding: 12px 16px 16px;
+}
+
+/* Title and status share a line when they fit, and stack whole when they don't */
+.demo-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding-bottom: 12px;
+}
+
+.demo-header > * {
+  white-space: nowrap;
+}
+
+.demo-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--card-line);
+  border-radius: 6px;
+  background-color: var(--card);
+  color: var(--text-muted);
+}
+
+.demo-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.demo-row {
+  display: grid;
+  grid-template-columns: 24px 64px 1fr 88px;
+  align-items: center;
+  gap: 12px;
+  height: 32px;
+  padding: 0 12px;
+}
+
+.demo-track {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background-color: var(--card-line);
+}
+
+.demo-fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--timeline-current);
+  transform-origin: left;
+}
+
+.demo-state {
+  text-align: right;
+}
+
+.demo-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+/* Phones: tighter padding and fewer columns so the progress bars keep their length */
+@media (max-width: 480px) {
+  .demo-frame {
+    padding: 12px;
+  }
+
+  .demo-file {
+    padding: 0 8px;
+  }
+
+  .demo-row {
+    grid-template-columns: 16px 1fr 88px;
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .demo-name,
+  .demo-wide {
+    display: none;
+  }
 }
 
 .dark {
