@@ -8,7 +8,7 @@ export default function Page() {
     {
       title: "Developer | Founder",
       company: "Travel Buddy",
-      period: "October 2025 - Current",
+      period: "2025.10 – now",
       logoUrl: "",
       description: [
         "Currently solo developing an all in one travel planning application, main focus is to give the user a stress planning experience for trip while also experiencing the local culture.",
@@ -22,7 +22,7 @@ export default function Page() {
     {
       title: "Software Developer | Solutions Engineer",
       company: "European Medicines Agency",
-      period: "October 2023 - June 2025",
+      period: "2023.10 – 2025.06",
       logoUrl: "",
       description: [
         "Designed and implemented an in-house document translation platform, reducing translation turnaround time from days to minutes and saving 120k euros annually in administrative costs.",
@@ -36,7 +36,7 @@ export default function Page() {
     {
       title: "Co-Founder",
       company: "dVox",
-      period: "June 2021 – June 2022",
+      period: "2021.06 – 2022.06",
       logoUrl: "",
       description: [
         "Co-founded and developed a decentralized micro-blogging application, called dVox, on Ethereum open-source blockchain utilizing, the smart contract technology, with at its peak of 40 users at once.",
@@ -49,7 +49,7 @@ export default function Page() {
     {
       title: "Software Engineer Intern",
       company: "8by8",
-      period: "June 2021 – August 2021",
+      period: "2021.06 – 2021.08",
       logoUrl: "",
       description: [
         "Contributed to pre-launch testing for the mobile MVP, identifying and documenting 5 critical issues that improved release stability and reduced post-launch bugs.",
@@ -60,7 +60,7 @@ export default function Page() {
     {
       title: "Digital transformation Intern",
       company: "Tufts University of Medicine",
-      period: "January 2021 – June 2021",
+      period: "2021.01 – 2021.06",
       logoUrl: "",
       description: [
         "Developed marketing solutions for Dr. David Lee to showcase and promote his research focus on cirrhosis and introduce the research team to attract more funding, public interest and raise general awareness.",
@@ -101,8 +101,8 @@ export default function Page() {
     <section>
       <ProfileHeader />
 
-      <h2 className="intro-title mb-8 text-2xl font-semibold tracking-tight">
-        Work Experience
+      <h2 className="intro-title mb-8 text-2xl font-medium tracking-tight">
+        Work experience
       </h2>
 
       <Timeline>
@@ -124,7 +124,7 @@ export default function Page() {
         ))}
       </Timeline>
 
-      <h2 className="intro-title mt-12 mb-8 text-2xl font-semibold tracking-tight">
+      <h2 className="intro-title mt-12 mb-8 text-2xl font-medium tracking-tight">
         Projects
       </h2>
 
@@ -133,6 +133,7 @@ export default function Page() {
           <ProjectCard
             key={index}
             index={index}
+            featured={index === 0}
             name={project.name}
             description={project.description}
             techStack={project.techStack}

@@ -3,9 +3,8 @@ A reusable Work Experience Card component for displaying job roles with title, c
 */
 "use client";
 
-import React, { useState, useRef } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
-import { Box, Heading, Text, VStack, Stack } from "@chakra-ui/react";
+import React, { useId, useState } from "react";
+import { motion } from "framer-motion";
 
 interface WorkExperienceCardProps {
   title: string;
@@ -16,154 +15,100 @@ interface WorkExperienceCardProps {
   logoUrl?: string;
 }
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
 const WorkExperienceCard: React.FC<WorkExperienceCardProps> = ({
   title,
   company,
   period,
   description,
-  details = "Additional details about this role and key achievements.",
+  details,
   logoUrl,
 }) => {
-  const initials = company
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
   const [isExpanded, setIsExpanded] = useState(false);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: false, margin: "-100px" });
+  const detailsId = useId();
+  const toggle = () => setIsExpanded((open) => !open);
 
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 20, scale: 0.97 }}
-      animate={{
-        opacity: isInView ? 1 : 0,
-        y: isInView ? 0 : 20,
-        scale: isInView ? 1 : 0.97,
-      }}
-      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -4, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }}
-      className="experience-card rounded-xl mb-4 cursor-pointer"
-      onClick={() => setIsExpanded(!isExpanded)}
+    <motion.article
+      initial={{ opacity: 0, y: 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.4, ease: EASE }}
+      className={`card p-6 ${details ? "card-interactive" : ""}`}
+      onClick={details ? toggle : undefined}
     >
-      <Box p={8}>
-        <VStack align="start" gap={4}>
-          {/* Header */}
-          <Box w="full" display="flex" alignItems="flex-start" justifyContent="space-between" gap={4}>
-            <Box flex="1">
-              <Heading as="h5" size="lg" className="experience-card-title" mb={1}>
-                {title}
-              </Heading>
-              <Text fontSize="md" className="experience-card-subtitle" fontWeight="medium">
-                {company} • {period}
-              </Text>
-            </Box>
+      {/* Header: role and company on the left, period stamp on the right */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <div className="flex items-start gap-3 min-w-0">
+          {logoUrl && (
+            <div className="card-logo shrink-0">
+              <img
+                src={logoUrl}
+                alt={`${company} logo`}
+                className="w-full h-full object-contain"
+              />
+            </div>
+          )}
+          <div className="min-w-0">
+            <h3 className="card-title text-lg font-medium leading-6">{title}</h3>
+            <p className="card-text text-sm leading-5 mt-1">{company}</p>
+          </div>
+        </div>
+        <p className="card-meta shrink-0 whitespace-nowrap sm:pt-1">{period}</p>
+      </div>
 
-            {/* Company logo / initials placeholder */}
-            <Box
-              className="experience-card-logo"
-              flexShrink={0}
-              w="48px"
-              h="48px"
-              borderRadius="10px"
-              overflow="hidden"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-            >
-              {logoUrl ? (
-                <img
-                  src={logoUrl}
-                  alt={`${company} logo`}
-                  style={{ width: "100%", height: "100%", objectFit: "contain" }}
-                />
-              ) : (
-                <span style={{ fontSize: "14px", fontWeight: 700, letterSpacing: "0.02em" }} className="experience-card-initials">
-                  {initials}
-                </span>
-              )}
-            </Box>
-          </Box>
+      {/* Bullet points */}
+      <ul className="card-list card-text text-[15px] leading-6 mt-4 flex flex-col gap-2">
+        {description.map((item, i) => (
+          <li key={i}>{item}</li>
+        ))}
+      </ul>
 
-          {/* Bullet points */}
-          <Stack gap={2} w="full">
-            {description.map((item, i) => (
-              <Text
-                key={i}
-                fontSize="md"
-                className="experience-card-text"
-                pl={4}
-                position="relative"
-                _before={{ content: '"•"', position: "absolute", left: 0 }}
-              >
-                {item}
-              </Text>
-            ))}
-          </Stack>
-        </VStack>
-
-        {/* Expandable details */}
-        <AnimatePresence initial={false}>
+      {details && (
+        <>
           {isExpanded && (
             <motion.div
-              key="details"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              style={{ overflow: "hidden" }}
+              id={detailsId}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: EASE }}
+              className="card-divider mt-4 pt-4"
             >
-              <Box
-                className="experience-card-details"
-                mt={4}
-                pt={4}
-                borderTop="1px solid"
-              >
-                <Text fontSize="md" className="experience-card-back-text" lineHeight="tall">
-                  {details}
-                </Text>
-              </Box>
+              <p className="card-text text-[15px] leading-6">{details}</p>
             </motion.div>
           )}
-        </AnimatePresence>
 
-        {/* Learn more — pinned to bottom of card */}
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          gap={1}
-          mt={4}
-          pt={3}
-          className="experience-card-details"
-          borderTop="1px solid"
-        >
-          <Text fontSize="sm" className="experience-card-subtitle" fontStyle="italic">
-            {isExpanded ? "Show less" : "Learn more"}
-          </Text>
-          <motion.div
-            animate={{ rotate: isExpanded ? 180 : 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="experience-card-subtitle"
+          <div className="card-divider mt-4 pt-4">
+            <button
+              type="button"
+              aria-expanded={isExpanded}
+              aria-controls={detailsId}
+              onClick={(event) => {
+                event.stopPropagation();
+                toggle();
+              }}
+              className="card-toggle flex items-center gap-2 text-sm leading-5 cursor-pointer"
             >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </motion.div>
-        </Box>
-      </Box>
-    </motion.div>
+              {isExpanded ? "Show less" : "Read more"}
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+          </div>
+        </>
+      )}
+    </motion.article>
   );
 };
 
