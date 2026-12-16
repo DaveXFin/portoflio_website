@@ -1,51 +1,45 @@
-"use client";
-
 import React from "react";
-import { motion } from "framer-motion";
 
 interface TimelineItemProps {
   children: React.ReactNode;
-  isLast?: boolean;
   index: number;
+  isLast?: boolean;
+  /** Year shown on the rail. Leave empty to continue the year above. */
+  year?: string;
+  /** Marks the role that is still running */
+  current?: boolean;
 }
 
-export const TimelineItem: React.FC<TimelineItemProps> = ({ children, index }) => {
+/*
+Each item draws its own piece of the line inside the same 9px column as its
+dot, so the line always runs through the centre of every dot. The first item
+starts the line at its dot and the last item ends it there.
+*/
+export const TimelineItem: React.FC<TimelineItemProps> = ({
+  children,
+  index,
+  isLast = false,
+  year,
+  current = false,
+}) => {
+  const isFirst = index === 0;
+  const segment = isFirst && isLast ? "hidden" : isFirst ? "is-first" : isLast ? "is-last" : "";
+
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -16 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
-      className="timeline-item relative flex gap-6 pb-8"
-    >
-      {/* Dot — centered on the continuous line */}
-      <div className="flex flex-col items-center shrink-0 w-4 pt-1">
-        <motion.div
-          initial={{ scale: 0, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ type: "spring", stiffness: 200, damping: 20, delay: index * 0.12 + 0.15 }}
-          className="timeline-dot w-4 h-4 rounded-full z-10"
-        />
+    <li className={`timeline-item flex gap-4 ${isLast ? "" : "pb-8"}`}>
+      <div className="flex shrink-0 gap-2">
+        <span className="timeline-year hidden sm:block">{year}</span>
+        <span className="timeline-marker" aria-hidden="true">
+          <span className={`timeline-line ${segment}`} />
+          <span className={`timeline-dot ${current ? "is-current" : ""}`} />
+        </span>
       </div>
 
-      {/* Content */}
-      <div className="flex-1 pb-2">
-        {children}
-      </div>
-    </motion.div>
+      <div className="flex-1 min-w-0">{children}</div>
+    </li>
   );
 };
 
 export const Timeline: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  return (
-    <div className="timeline-container relative">
-      {/* Single continuous line behind all dots */}
-      <div
-        className="timeline-line absolute w-0.5"
-        style={{ left: "8px", top: "6px", bottom: "6px" }}
-      />
-      {children}
-    </div>
-  );
+  return <ol className="timeline">{children}</ol>;
 };

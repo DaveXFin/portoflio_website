@@ -111,6 +111,12 @@ export default function Page() {
             key={index}
             index={index}
             isLast={index === experiences.length - 1}
+            year={
+              exp.period.slice(0, 4) !== experiences[index - 1]?.period.slice(0, 4)
+                ? exp.period.slice(0, 4)
+                : undefined
+            }
+            current={exp.period.endsWith("now")}
           >
             <WorkExperienceCard
               title={exp.title}
