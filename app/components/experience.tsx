@@ -16,6 +16,8 @@ interface WorkExperienceCardProps {
   logoUrl?: string;
   /** Optional visual shown at the top of the expanded details */
   demo?: React.ReactNode;
+  /** Tech used for the work shown in the demo, listed under it */
+  techStack?: string[];
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -28,6 +30,7 @@ const WorkExperienceCard: React.FC<WorkExperienceCardProps> = ({
   details,
   logoUrl,
   demo,
+  techStack,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const detailsId = useId();
@@ -80,6 +83,15 @@ const WorkExperienceCard: React.FC<WorkExperienceCardProps> = ({
               className="card-divider mt-4 pt-4"
             >
               {demo && <div className="mb-4">{demo}</div>}
+              {techStack && techStack.length > 0 && (
+                <ul className="flex flex-wrap gap-2 mb-4" aria-label="Tech stack">
+                  {techStack.map((tech) => (
+                    <li key={tech} className="card-tag">
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <p className="card-text text-[15px] leading-6">{details}</p>
             </motion.div>
           )}

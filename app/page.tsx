@@ -26,6 +26,7 @@ export default function Page() {
       period: "2023.10 – 2025.06",
       logoUrl: "",
       demo: <TranslationDemo />,
+      techStack: ["Python", "Flask", "React", "Docker"],
       description: [
         "Designed and implemented an in-house document translation platform, reducing translation turnaround time from days to minutes and saving 120k euros annually in administrative costs.",
         "Developed a pharmaceutical phonetic calculation algorithm calculation enable it to be quantified for comparison across other pharmaceutical names, improving accuracy in internal workflows and reduced the manual labor up to 90%.",
@@ -89,14 +90,6 @@ export default function Page() {
       demoUrl: "",
       imageUrl: "",
     },
-    {
-      name: "Document Translation Platform",
-      description: "An in-house translation platform for the European Medicines Agency, reducing translation turnaround from days to minutes and saving 120k€ annually.",
-      techStack: ["Python", "Flask", "React", "Docker"],
-      githubUrl: "",
-      demoUrl: "",
-      imageUrl: "",
-    },
   ];
 
   return (
@@ -128,6 +121,7 @@ export default function Page() {
               details={exp.details}
               logoUrl={exp.logoUrl || undefined}
               demo={"demo" in exp ? exp.demo : undefined}
+              techStack={"techStack" in exp ? exp.techStack : undefined}
             />
           </TimelineItem>
         ))}
@@ -142,7 +136,7 @@ export default function Page() {
           <ProjectCard
             key={index}
             index={index}
-            featured={index === 0}
+            featured={index === 0 && projects.length % 2 === 1}
             name={project.name}
             description={project.description}
             techStack={project.techStack}
