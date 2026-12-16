@@ -333,6 +333,27 @@ html:not(.dark) body {
   transition: transform 160ms var(--ease-out);
 }
 
+/* A link that covers its whole card. The focus ring moves to the card. */
+.card-stretch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+
+.card-stretch:focus-visible {
+  outline: none;
+}
+
+.card:has(.card-stretch:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.card-interactive:hover .card-more svg {
+  transform: translateX(2px);
+}
+
 .card-toggle[aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
