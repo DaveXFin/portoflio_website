@@ -1,11 +1,20 @@
-import Link from 'next/link'
-import { formatDate, getBlogPosts } from 'app/blog/utils'
+import PostCard from 'app/components/post-card'
+import {
+  formatStamp,
+  getBlogPosts,
+  getExcerpt,
+  getReadingMinutes,
+} from 'app/blog/utils'
 
 export function BlogPosts() {
   let allBlogs = getBlogPosts()
 
+  if (allBlogs.length === 0) {
+    return <p className="card card-text p-6 text-[15px] leading-6">No posts yet</p>
+  }
+
   return (
-    <div>
+    <div className="flex flex-col gap-4">
       {allBlogs
         .sort((a, b) => {
           if (
@@ -15,21 +24,18 @@ export function BlogPosts() {
           }
           return 1
         })
-        .map((post) => (
-          <Link
+        .map((post, index) => (
+          <PostCard
             key={post.slug}
-            className="flex flex-col space-y-1 mb-4"
-            href={`/blog/${post.slug}`}
-          >
-            <div className="w-full flex flex-col md:flex-row space-x-0 md:space-x-2">
-              <p className="text-neutral-600 dark:text-neutral-400 w-[100px] tabular-nums">
-                {formatDate(post.metadata.publishedAt, false)}
-              </p>
-              <p className="text-neutral-900 dark:text-neutral-100 tracking-tight">
-                {post.metadata.title}
-              </p>
-            </div>
-          </Link>
+            index={index}
+            slug={post.slug}
+            title={post.metadata.title}
+            publishedAt={post.metadata.publishedAt}
+            stamp={formatStamp(post.metadata.publishedAt)}
+            summary={post.metadata.summary}
+            excerpt={getExcerpt(post.content)}
+            minutes={getReadingMinutes(post.content)}
+          />
         ))}
     </div>
   )

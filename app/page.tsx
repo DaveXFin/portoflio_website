@@ -2,13 +2,15 @@ import WorkExperienceCard from "app/components/experience";
 import ProfileHeader from "app/components/profile-header";
 import { Timeline, TimelineItem } from "app/components/timeline";
 import ProjectCard from "app/components/project-card";
+import { ScrollDirectionProvider } from "app/components/scroll-reveal";
+import TranslationDemo from "app/components/translation-demo";
 
 export default function Page() {
   const experiences = [
     {
       title: "Developer | Founder",
       company: "Travel Buddy",
-      period: "October 2025 - Current",
+      period: "2025.10 – now",
       logoUrl: "",
       description: [
         "Currently solo developing an all in one travel planning application, main focus is to give the user a stress planning experience for trip while also experiencing the local culture.",
@@ -22,8 +24,10 @@ export default function Page() {
     {
       title: "Software Developer | Solutions Engineer",
       company: "European Medicines Agency",
-      period: "October 2023 - June 2025",
+      period: "2023.10 – 2025.06",
       logoUrl: "",
+      demo: <TranslationDemo />,
+      techStack: ["Python", "Flask", "React", "Docker"],
       description: [
         "Designed and implemented an in-house document translation platform, reducing translation turnaround time from days to minutes and saving 120k euros annually in administrative costs.",
         "Developed a pharmaceutical phonetic calculation algorithm calculation enable it to be quantified for comparison across other pharmaceutical names, improving accuracy in internal workflows and reduced the manual labor up to 90%.",
@@ -36,7 +40,7 @@ export default function Page() {
     {
       title: "Co-Founder",
       company: "dVox",
-      period: "June 2021 – June 2022",
+      period: "2021.06 – 2022.06",
       logoUrl: "",
       description: [
         "Co-founded and developed a decentralized micro-blogging application, called dVox, on Ethereum open-source blockchain utilizing, the smart contract technology, with at its peak of 40 users at once.",
@@ -49,7 +53,7 @@ export default function Page() {
     {
       title: "Software Engineer Intern",
       company: "8by8",
-      period: "June 2021 – August 2021",
+      period: "2021.06 – 2021.08",
       logoUrl: "",
       description: [
         "Contributed to pre-launch testing for the mobile MVP, identifying and documenting 5 critical issues that improved release stability and reduced post-launch bugs.",
@@ -60,7 +64,7 @@ export default function Page() {
     {
       title: "Digital transformation Intern",
       company: "Tufts University of Medicine",
-      period: "January 2021 – June 2021",
+      period: "2021.01 – 2021.06",
       logoUrl: "",
       description: [
         "Developed marketing solutions for Dr. David Lee to showcase and promote his research focus on cirrhosis and introduce the research team to attract more funding, public interest and raise general awareness.",
@@ -69,6 +73,24 @@ export default function Page() {
       details: "This unpaid part time introduced me to the intersection of healthcare and technology. Working with medical researchers, I learned to analyze complex medical concepts into accessible digital content while building tools that streamlined their research workflows. I helpe dthe research to gain more visibility for funding through using simple Google Sites, as it was the optimal solution especially after leaving it allows the non-technical team to easily update and maintain the site themselves. I helped in designing the website on the intial stages and also creating the content for the website. I also assisted in the development of a plagisrism tool for the research team and in teh checking process analysis."
     },
   ];
+
+  // "2021.06 – 2021.08" becomes its start and end. A role still running has no end yet.
+  const span = (period: string) => {
+    const [start, end] = period.split(/\s*[–-]\s*/);
+    return { start, end: end === "now" ? "9999.12" : end };
+  };
+
+  // A role that started and ended while the role listed above it was running
+  // ran in parallel with it, so the timeline draws it on a side branch
+  const ranAlongside = (index: number) => {
+    const above = experiences[index - 1];
+    if (!above) return undefined;
+    const outer = span(above.period);
+    const inner = span(experiences[index].period);
+    return inner.start >= outer.start && inner.end <= outer.end
+      ? above.company
+      : undefined;
+  };
 
   const projects = [
     {
@@ -87,61 +109,65 @@ export default function Page() {
       demoUrl: "",
       imageUrl: "",
     },
-    {
-      name: "Document Translation Platform",
-      description: "An in-house translation platform for the European Medicines Agency, reducing translation turnaround from days to minutes and saving 120k€ annually.",
-      techStack: ["Python", "Flask", "React", "Docker"],
-      githubUrl: "",
-      demoUrl: "",
-      imageUrl: "",
-    },
   ];
 
   return (
-    <section>
-      <ProfileHeader />
+    <ScrollDirectionProvider>
+      <section>
+        <ProfileHeader />
 
-      <h2 className="intro-title mb-8 text-2xl font-semibold tracking-tight">
-        Work Experience
-      </h2>
+        <h2 className="intro-title mb-8 text-2xl font-medium tracking-tight">
+          Work experience
+        </h2>
 
-      <Timeline>
-        {experiences.map((exp, index) => (
-          <TimelineItem
-            key={index}
-            index={index}
-            isLast={index === experiences.length - 1}
-          >
-            <WorkExperienceCard
-              title={exp.title}
-              company={exp.company}
-              period={exp.period}
-              description={exp.description}
-              details={exp.details}
-              logoUrl={exp.logoUrl || undefined}
+        <Timeline>
+          {experiences.map((exp, index) => (
+            <TimelineItem
+              key={index}
+              index={index}
+              isLast={index === experiences.length - 1}
+              year={
+                exp.period.slice(0, 4) !== experiences[index - 1]?.period.slice(0, 4)
+                  ? exp.period.slice(0, 4)
+                  : undefined
+              }
+              current={exp.period.endsWith("now")}
+              alongside={ranAlongside(index)}
+            >
+              <WorkExperienceCard
+                title={exp.title}
+                company={exp.company}
+                period={exp.period}
+                description={exp.description}
+                details={exp.details}
+                logoUrl={exp.logoUrl || undefined}
+                demo={"demo" in exp ? exp.demo : undefined}
+                techStack={"techStack" in exp ? exp.techStack : undefined}
+              />
+            </TimelineItem>
+          ))}
+        </Timeline>
+
+        <h2 className="intro-title mt-12 mb-8 text-2xl font-medium tracking-tight">
+          Projects
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          {projects.map((project, index) => (
+            <ProjectCard
+              key={index}
+              index={index}
+              featured={index === 0 && projects.length % 2 === 1}
+              name={project.name}
+              description={project.description}
+              techStack={project.techStack}
+              githubUrl={project.githubUrl || undefined}
+              demoUrl={project.demoUrl || undefined}
+              imageUrl={project.imageUrl || undefined}
             />
-          </TimelineItem>
-        ))}
-      </Timeline>
-
-      <h2 className="intro-title mt-12 mb-8 text-2xl font-semibold tracking-tight">
-        Projects
-      </h2>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        {projects.map((project, index) => (
-          <ProjectCard
-            key={index}
-            index={index}
-            name={project.name}
-            description={project.description}
-            techStack={project.techStack}
-            githubUrl={project.githubUrl || undefined}
-            demoUrl={project.demoUrl || undefined}
-            imageUrl={project.imageUrl || undefined}
-          />
-        ))}
-      </div>
-    </section>
+          ))}
+        </div>
+      </section>
+    </ScrollDirectionProvider>
   );
 }

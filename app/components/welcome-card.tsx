@@ -11,16 +11,15 @@ interface WelcomeCardProps {
 const WelcomeCard: React.FC<WelcomeCardProps> = ({ title, description }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.75, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-      className="welcome-card block p-8 rounded-lg shadow-md
-       hover:shadow-lg transition-all duration-300 mb-8"
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      className="card p-6 mb-8"
     >
-      <h2 className="welcome-card-title text-3xl font-bold tracking-tight mb-4">
+      <h2 className="card-title text-3xl font-semibold tracking-tight mb-4">
         {title}
       </h2>
-      <p className="welcome-card-text text-lg leading-relaxed">
+      <p className="card-text text-lg leading-7">
         {description}
       </p>
     </motion.div>

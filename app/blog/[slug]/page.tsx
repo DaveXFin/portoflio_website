@@ -1,6 +1,10 @@
 import { notFound } from 'next/navigation'
 import { CustomMDX } from 'app/components/mdx'
-import { formatDate, getBlogPosts } from 'app/blog/utils'
+import {
+  formatStamp,
+  getBlogPosts,
+  getReadingMinutes,
+} from 'app/blog/utils'
 import { baseUrl } from 'app/sitemap'
 
 export async function generateStaticParams() {
@@ -84,17 +88,22 @@ export default async function Blog({ params }) {
           }),
         }}
       />
-      <h1 className="title font-semibold text-2xl tracking-tighter">
-        {post.metadata.title}
-      </h1>
-      <div className="flex justify-between items-center mt-2 mb-8 text-sm">
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          {formatDate(post.metadata.publishedAt)}
-        </p>
+      <div className="card p-5 sm:p-8">
+        <div className="flex items-baseline justify-between gap-4">
+          <time dateTime={post.metadata.publishedAt} className="card-meta">
+            {formatStamp(post.metadata.publishedAt)}
+          </time>
+          <span className="card-meta">
+            {getReadingMinutes(post.content)} min read
+          </span>
+        </div>
+        <h1 className="title card-title text-2xl font-medium tracking-tight mt-2">
+          {post.metadata.title}
+        </h1>
+        <article className="prose card-divider mt-6">
+          <CustomMDX source={post.content} />
+        </article>
       </div>
-      <article className="prose">
-        <CustomMDX source={post.content} />
-      </article>
     </section>
   )
 }

@@ -53,38 +53,40 @@ export function getBlogPosts() {
   return getMDXData(path.join(process.cwd(), 'app', 'blog', 'posts'))
 }
 
-export function formatDate(date: string, includeRelative = false) {
-  let currentDate = new Date()
-  if (!date.includes('T')) {
-    date = `${date}T00:00:00`
-  }
-  let targetDate = new Date(date)
+/* The opening paragraph of a post as plain text, for previews. Skips headings,
+   lists, quotes, code and JSX, and strips Markdown marks. */
+export function getExcerpt(content: string, maxLength = 280) {
+  let paragraph =
+    content
+      .split(/\n\s*\n/)
+      .map((block) => block.trim())
+      .find(
+        (block) =>
+          block && !/^(#|[-*+] |\d+\. |>|<|```|import |export |\|)/.test(block)
+      ) ?? ''
 
-  let yearsAgo = currentDate.getFullYear() - targetDate.getFullYear()
-  let monthsAgo = currentDate.getMonth() - targetDate.getMonth()
-  let daysAgo = currentDate.getDate() - targetDate.getDate()
+  let text = paragraph
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '') // images
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // links keep their text
+    .replace(/[*`]|~~/g, '') // emphasis and code marks
+    .replace(/\s+/g, ' ')
+    .trim()
 
-  let formattedDate = ''
-
-  if (yearsAgo > 0) {
-    formattedDate = `${yearsAgo}y ago`
-  } else if (monthsAgo > 0) {
-    formattedDate = `${monthsAgo}mo ago`
-  } else if (daysAgo > 0) {
-    formattedDate = `${daysAgo}d ago`
-  } else {
-    formattedDate = 'Today'
-  }
-
-  let fullDate = targetDate.toLocaleString('en-us', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  })
-
-  if (!includeRelative) {
-    return fullDate
+  if (text.length <= maxLength) {
+    return text
   }
 
-  return `${fullDate} (${formattedDate})`
+  let cut = text.lastIndexOf(' ', maxLength)
+  return text.slice(0, cut > 0 ? cut : maxLength).replace(/[.,;:!?-]+$/, '') + '…'
+}
+
+/* Reading time at about 200 words a minute, never less than one minute */
+export function getReadingMinutes(content: string) {
+  let words = content.trim().split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.round(words / 200))
+}
+
+/* A post date as a fixed-width stamp, 2025-11-25 becomes 2025.11.25 */
+export function formatStamp(date: string) {
+  return date.slice(0, 10).replaceAll('-', '.')
 }

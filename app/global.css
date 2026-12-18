@@ -129,58 +129,6 @@ html:not(.dark) body {
   opacity: 1;
 }
 
-/* Profile Header Styling */
-.profile-header {
-  padding: 1.5rem;
-  border-radius: 0.75rem;
-  background-color: rgba(220, 220, 220, 0.9);
-  border: 1px solid rgba(55, 65, 81, 0.3);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: all 0.3s ease;
-}
-
-.dark .profile-header {
-  background-color: rgba(15, 25, 50, 0.65);
-  border-color: rgba(59, 130, 246, 0.25);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.profile-image-container {
-  position: relative;
-}
-
-.profile-header-divider {
-  height: 1px;
-  background-color: rgba(55, 65, 81, 0.2);
-}
-
-.dark .profile-header-divider {
-  background-color: rgba(59, 130, 246, 0.2);
-}
-
-.profile-image {
-  border: 3px solid #111111;
-  transition: all 0.3s ease;
-}
-
-.dark .profile-image {
-  border-color: #3B82F6;
-}
-
-.profile-image:hover {
-  transform: scale(1.05);
-}
-
-.profile-subtitle {
-  color: #374151;
-}
-
-.dark .profile-subtitle {
-  color: #93C5FD;
-}
-
 /* Intro/About section text styling */
 .intro-title {
   color: #111111;
@@ -199,236 +147,758 @@ html:not(.dark) body {
   color: #CBD5E1;
 }
 
-/* Timeline styling */
-.timeline-container {
-  position: relative;
+/* Timeline, drawn as a git history graph. Roles are commits on the main lane;
+   a role that ran in parallel with another sits on a side branch 16px to the
+   right, which leaves the main lane above its row and rejoins it below.
+   Each dot sits level with the first line of its card title (36px down). */
+:root {
+  --timeline-line: #7c7c7c;
+  --timeline-dot: #737373;
+  --timeline-current: #111111;
+  --page-bg: #F7F7F7;
 }
 
-.timeline-item {
+.dark {
+  --timeline-line: #737882;
+  --timeline-dot: #7a8296;
+  --timeline-current: #3B82F6;
+  --page-bg: #0F1624;
+}
+
+.timeline-year {
+  align-self: flex-start;
+  width: 40px;
+  margin-top: 28px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background-color: var(--page-bg);
+  text-align: right;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-year:empty {
+  background-color: transparent;
+}
+
+.timeline-marker {
   position: relative;
+  display: block;
+  width: 9px;
+}
+
+/* A side-branch row adds the second lane, which also indents its card */
+.timeline-item.is-branch .timeline-marker {
+  width: 25px;
+}
+
+/* Main lane: runs from this row's dot level to the next row's, which is the
+   32px row gap plus 36px. It passes straight through a side-branch row. */
+.timeline-line {
+  position: absolute;
+  left: 4px;
+  top: 36px;
+  bottom: -68px;
+  width: 1px;
+}
+
+/* Side lane: from the branch dot to just under the card */
+.timeline-line.is-side {
+  left: 20px;
+  top: 60px;
+  bottom: -4px;
+}
+
+/* The pieces that carry a line between the two lanes. They sit in the gaps
+   between rows. Sizes match the paths in timeline.tsx. */
+.timeline-curve {
+  position: absolute;
+  left: 0;
+  display: block;
+  width: 25px;
+}
+
+.timeline-curve.is-out {
+  top: -28px;
+  height: 88px;
+}
+
+.timeline-curve.is-back {
+  top: calc(100% + 4px);
+  height: 24px;
+}
+
+.timeline-curve svg {
+  display: block;
+}
+
+.timeline-curve path {
+  stroke: var(--timeline-line);
+  stroke-width: 1px;
+}
+
+/* Says why the row is on a side branch. It takes 24px, so the dot moves too. */
+.timeline-branch {
+  width: fit-content;
+  margin: 0 0 8px -4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background-color: var(--page-bg);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.timeline-item.is-branch .timeline-dot {
+  left: 16px;
+  top: 56px;
+}
+
+.timeline-line-fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--timeline-line);
+  transform-origin: top;
 }
 
 .timeline-dot {
-  background-color: #111111;
-  border: 3px solid #F7F7F7;
-  box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.15);
-  transition: all 0.3s ease;
+  position: absolute;
+  left: 0;
+  top: 32px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--page-bg);
+  border: 1.5px solid var(--timeline-dot);
 }
 
-.dark .timeline-dot {
-  background-color: #3B82F6;
-  border-color: #0F1624;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+.timeline-dot.is-current {
+  background-color: var(--timeline-current);
+  border-color: var(--timeline-current);
 }
 
-.timeline-dot:hover {
-  transform: scale(1.3);
-  box-shadow: 0 0 0 6px rgba(17, 17, 17, 0.2);
+/* Card system: one solid surface, three text roles, hairline borders.
+   The glyph background is the loud element, so cards stay quiet. */
+:root {
+  --card: #ffffff;
+  --card-raised: #f4f4f5;
+  --card-line: rgba(23, 23, 23, 0.1);
+  --card-line-strong: rgba(23, 23, 23, 0.22);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --text-primary: #171717;
+  --text-secondary: #525252;
+  --text-muted: #737373;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.dark .timeline-dot:hover {
-  box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.35);
+.dark {
+  --card: #121724;
+  --card-raised: #1a1e28;
+  --card-line: rgba(238, 240, 245, 0.08);
+  --card-line-strong: rgba(238, 240, 245, 0.2);
+  --card-shadow: none;
+  --text-primary: #eef0f5;
+  --text-secondary: #a3a9b8;
+  --text-muted: #7a8296;
 }
 
-.timeline-line {
-  background: linear-gradient(to bottom, #374151 0%, #111111 100%);
-  opacity: 0.4;
+.card {
+  background-color: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  transition: border-color 160ms var(--ease-out);
 }
 
-.dark .timeline-line {
-  background: linear-gradient(to bottom, #3B82F6 0%, #1E3A6E 100%);
-  opacity: 0.6;
-}
-
-/* Welcome card styling for light and dark modes */
-.welcome-card {
-  background-color: rgba(220, 220, 220, 0.9);
-  border: 1px solid rgba(55, 65, 81, 0.3);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.dark .welcome-card {
-  background-color: rgba(15, 28, 60, 0.85) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.welcome-card-title {
-  color: #111111;
-}
-
-.dark .welcome-card-title {
-  color: #E2E8F0 !important;
-}
-
-.welcome-card-text {
-  color: #374151;
-  line-height: 1.8;
-}
-
-.dark .welcome-card-text {
-  color: #CBD5E1 !important;
-}
-
-/* Experience card styling for light and dark modes */
-.experience-card {
-  background-color: rgba(220, 220, 220, 0.9);
-  border: 1px solid rgba(55, 65, 81, 0.3);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.dark .experience-card {
-  background-color: rgba(15, 28, 60, 0.85) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.experience-card-title {
-  color: #111111;
-}
-
-.dark .experience-card-title {
-  color: #E2E8F0 !important;
-}
-
-.experience-card-subtitle {
-  color: #374151;
-}
-
-.dark .experience-card-subtitle {
-  color: #94A3B8 !important;
-}
-
-.experience-card-text {
-  color: #374151;
-}
-
-.dark .experience-card-text {
-  color: #ffffff !important;
-}
-
-/* Learn More Button */
-.learn-more-btn {
-  color: white;
-  background-color: rgba(255, 255, 255, 0.1);
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
+.card-interactive {
   cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.learn-more-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
+.card-interactive:hover {
+  border-color: var(--card-line-strong);
 }
 
-.dark .learn-more-btn {
-  color: #1a1a1a;
-  background-color: rgba(26, 26, 26, 0.1);
-  border-color: rgba(26, 26, 26, 0.2);
+.card-title {
+  color: var(--text-primary);
 }
 
-.dark .learn-more-btn:hover {
-  background-color: rgba(26, 26, 26, 0.2);
+.card-text {
+  color: var(--text-secondary);
 }
 
-/* Company logo / initials badge */
-.experience-card-logo {
-  background-color: rgba(55, 65, 81, 0.1);
-  border: 1px solid rgba(55, 65, 81, 0.2);
+.card-list {
+  list-style: disc;
+  padding-left: 20px;
 }
 
-.dark .experience-card-logo {
-  background-color: rgba(59, 130, 246, 0.1);
-  border-color: rgba(59, 130, 246, 0.25);
+.card-list li::marker {
+  color: var(--text-muted);
 }
 
-.experience-card-initials {
-  color: #374151;
+/* Signature detail: periods and stack names set as mono log stamps */
+.card-meta {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.dark .experience-card-initials {
-  color: #93C5FD;
+.card-tag {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background-color: var(--card-raised);
+  color: var(--text-secondary);
 }
 
-/* Experience card details border */
-.experience-card-details {
-  border-color: rgba(55, 65, 81, 0.2);
+.card-divider {
+  border-top: 1px solid var(--card-line);
 }
 
-.dark .experience-card-details {
-  border-color: rgba(59, 130, 246, 0.25);
+.card-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  background-color: var(--card-raised);
 }
 
-/* Expanded details text inside card */
-.experience-card-back-text {
-  color: #374151;
+.card-link,
+.card-toggle {
+  color: var(--text-secondary);
+  transition: color 160ms var(--ease-out);
 }
 
-.dark .experience-card-back-text {
-  color: #ffffff !important;
+.card-link:hover,
+.card-toggle:hover,
+.card-interactive:hover .card-toggle {
+  color: var(--text-primary);
 }
 
-/* Project card styling */
-.project-card {
-  background-color: rgba(220, 220, 220, 0.9);
-  border: 1px solid rgba(55, 65, 81, 0.3);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.card-link:focus-visible,
+.card-toggle:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
-.dark .project-card {
-  background-color: rgba(15, 28, 60, 0.85);
-  border-color: rgba(59, 130, 246, 0.25);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.card-toggle svg {
+  transition: transform 160ms var(--ease-out);
 }
 
-.project-card-title {
-  color: #111111;
+/* A link that covers its whole card. The focus ring moves to the card. */
+.card-stretch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
 }
 
-.dark .project-card-title {
-  color: #E2E8F0;
+.card-stretch:focus-visible {
+  outline: none;
 }
 
-.project-card-text {
-  color: #374151;
+.card:has(.card-stretch:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }
 
-.dark .project-card-text {
-  color: #CBD5E1;
+.card-interactive:hover .card-more svg {
+  transform: translateX(2px);
 }
 
-.project-card-tag {
-  background-color: rgba(55, 65, 81, 0.12);
-  color: #374151;
-  border: 1px solid rgba(55, 65, 81, 0.2);
+.card-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
 }
 
-.dark .project-card-tag {
-  background-color: rgba(59, 130, 246, 0.12);
-  color: #93C5FD;
-  border-color: rgba(59, 130, 246, 0.25);
+.card-cover {
+  border-bottom: 1px solid var(--card-line);
+  background-color: var(--card-raised);
 }
 
-.project-card-link {
-  color: #374151;
-  transition: color 0.2s ease;
+.profile-image {
+  border: 1px solid var(--card-line);
 }
 
-.project-card-link:hover {
-  color: #111111;
+/* Translation mockup shown inside an expanded experience card. It is laid out
+   like a Shiny app: a title bar, a side panel of inputs and a main panel. */
+.demo {
+  container-type: inline-size;
 }
 
-.dark .project-card-link {
-  color: #94A3B8;
+.demo-frame {
+  border: 1px solid var(--card-line);
+  border-radius: 8px;
+  background-color: var(--card);
+  overflow: hidden;
 }
 
-.dark .project-card-link:hover {
-  color: #E2E8F0;
+.demo-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--card-line);
+  white-space: nowrap;
+}
+
+.demo-app {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Shown only when the mockup is wide enough for two columns */
+.demo-wide {
+  display: none;
+}
+
+.demo-body {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.demo-side {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid var(--card-line);
+  border-radius: 6px;
+  background-color: var(--card-raised);
+}
+
+.demo-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.demo-drop {
+  position: relative;
+  height: 56px;
+  margin-bottom: 16px;
+  border: 1px dashed var(--card-line-strong);
+  border-radius: 6px;
+  background-color: var(--card);
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-muted);
+}
+
+.demo-drop[data-filled='true'] {
+  border-style: solid;
+  border-color: var(--card-line);
+}
+
+.demo-drop-empty,
+.demo-drop-file {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  white-space: nowrap;
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+
+.demo-drop-empty {
+  justify-content: center;
+}
+
+.demo-drop-file {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.demo-drop[data-filled='true'] .demo-drop-empty {
+  opacity: 0;
+}
+
+.demo-drop[data-filled='true'] .demo-drop-file {
+  opacity: 1;
+  transform: none;
+}
+
+/* Upload progress along the bottom edge of the drop box */
+.demo-upload {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  transition: opacity 240ms var(--ease-out);
+}
+
+.demo-upload[data-done='true'] {
+  opacity: 0;
+}
+
+.demo-fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--timeline-current);
+  transform-origin: left;
+  transition: transform 350ms linear;
+}
+
+.demo-upload .demo-fill {
+  transition-duration: 500ms;
+}
+
+/* The language dropdown. The gap under it leaves room for the open list,
+   which covers the Translate button the way a real dropdown would. */
+.demo-select-wrap {
+  position: relative;
+  margin-bottom: 44px;
+}
+
+.demo-select {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--card-line);
+  border-radius: 6px;
+  background-color: var(--card);
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-muted);
+  transition: border-color 160ms var(--ease-out);
+}
+
+.demo-select[data-open='true'] {
+  border-color: var(--card-line-strong);
+}
+
+.demo-chevron {
+  flex-shrink: 0;
+  margin-left: auto;
+  transition: transform 160ms var(--ease-out);
+}
+
+.demo-select[data-open='true'] .demo-chevron {
+  transform: rotate(180deg);
+}
+
+.demo-pill {
+  flex-shrink: 0;
+  height: 20px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: var(--card-raised);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-primary);
+  animation: demo-in 240ms var(--ease-out);
+}
+
+/* Two and a half options show, so the list reads as one that scrolls.
+   70px of options, 8px of padding and the border. */
+.demo-menu {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  height: 80px;
+  padding: 4px;
+  border: 1px solid var(--card-line-strong);
+  border-radius: 6px;
+  background-color: var(--card);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+.dark .demo-menu {
+  box-shadow: none;
+}
+
+.demo-menu[data-open='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+.demo-options {
+  transition: transform 200ms var(--ease-out);
+}
+
+.demo-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-secondary);
+  transition:
+    background-color 120ms var(--ease-out),
+    color 120ms var(--ease-out);
+}
+
+.demo-option[data-focus='true'] {
+  background-color: var(--card-raised);
+}
+
+.demo-option[data-on='true'] {
+  color: var(--text-primary);
+}
+
+.demo-check {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 120ms var(--ease-out);
+}
+
+.demo-option[data-on='true'] .demo-check {
+  opacity: 1;
+}
+
+.demo-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--card-line);
+  border-radius: 6px;
+  background-color: var(--card);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.demo-button[data-state='ready'],
+.demo-button[data-state='pressed'] {
+  border-color: var(--text-primary);
+  background-color: var(--text-primary);
+  color: var(--card);
+}
+
+.demo-button[data-state='pressed'] {
+  transform: scale(0.97);
+}
+
+.demo-button[data-state='done'] {
+  color: var(--text-secondary);
+}
+
+/* The main panel. Its empty, loading and results states are stacked here and
+   cross-fade, so the panel never changes size. */
+.demo-main {
+  position: relative;
+  min-width: 0;
+  min-height: 252px;
+  border: 1px solid var(--card-line);
+  border-radius: 6px;
+  background-color: var(--card-raised);
+  overflow: hidden;
+}
+
+.demo-layer {
+  position: absolute;
+  inset: 12px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+
+.demo-layer[data-show='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+.demo-layer-center {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.demo-hint {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Loading indicator. It only spins while the loading state is showing. */
+.demo-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--card-line-strong);
+  border-top-color: var(--timeline-current);
+  border-radius: 50%;
+}
+
+.demo-layer[data-show='true'] .demo-spinner {
+  animation: demo-spin 800ms linear infinite;
+}
+
+.demo-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.demo-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.demo-tab[data-on='true'] {
+  border-color: var(--card-line);
+  background-color: var(--card);
+  color: var(--text-primary);
+}
+
+/* The page of the translated document being previewed */
+.demo-sheet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid var(--card-line);
+  border-radius: 4px;
+  background-color: var(--card);
+}
+
+.demo-sheet-title {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: demo-in 240ms var(--ease-out);
+}
+
+.demo-line {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background-color: var(--card-line-strong);
+  transform-origin: left;
+  transition: transform 320ms var(--ease-out);
+}
+
+.demo-output {
+  margin-top: 8px;
+}
+
+/* Under the preview: what will be saved, and the Download all button */
+.demo-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.demo-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+@keyframes demo-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes demo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Wide enough for the side panel to sit beside the main panel */
+@container (min-width: 520px) {
+  .demo-body {
+    grid-template-columns: 224px minmax(0, 1fr);
+  }
+
+  .demo-wide {
+    display: inline;
+  }
+
+  .demo-main {
+    min-height: 228px;
+  }
+
+  .demo-foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .demo-foot .demo-button {
+    min-width: 136px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-frame * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 .dark {
@@ -559,7 +1029,6 @@ html {
   color: #f5f5f5;
 }
 
-
 .prose a {
   @apply underline transition-all underline-offset-2;
   color: #111111;
@@ -570,7 +1039,6 @@ html {
   color: #93C5FD;
   text-decoration-color: #3B82F6;
 }
-
 
 .prose > :first-child {
   /* Override removing top margin, causing layout shift */
@@ -605,8 +1073,26 @@ table {
 .title {
   text-wrap: balance;
 }
+/* Page curtain: square tiles that cover the screen while the route changes
+   between the home page and the blog. See app/components/page-curtain.tsx. */
+:root {
+  --curtain: #111111;
+}
 
+.dark {
+  --curtain: #1E3A6E;
+}
 
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+}
 
-
-
+/* The 1px spread closes the hairline gaps that fractional tile sizes leave */
+.page-curtain-tile {
+  opacity: 0;
+  background-color: var(--curtain);
+  box-shadow: 0 0 0 1px var(--curtain);
+}
