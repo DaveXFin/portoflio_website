@@ -54,15 +54,15 @@ const HIDE_SLACK = 8;
 const DOT_RADIUS = 4.5;
 
 /*
-The graph has two lanes 16px apart: the main lane at x 4.5 and the side branch
-at x 20.5. These paths carry a line from one lane to the other. Their sizes
+The graph has two lanes 12px apart: the main lane at x 4.5 and the side branch
+at x 16.5. These paths carry a line from one lane to the other. Their sizes
 match .timeline-curve in global.css.
 */
-const CURVE_WIDTH = 25;
+const CURVE_WIDTH = 21;
 /* Leaves the main lane in the gap above the row, then runs down to the dot */
-const BRANCH_OUT = { height: 88, d: "M4.5 0C4.5 12 20.5 12 20.5 24V88" };
-/* Rejoins the main lane in the gap below the row */
-const BRANCH_BACK = { height: 24, d: "M20.5 0C20.5 12 4.5 12 4.5 24" };
+const BRANCH_OUT = { height: 56, d: "M4.5 0C4.5 12 16.5 12 16.5 24V56" };
+/* Rejoins the main lane in the gap below the card */
+const BRANCH_BACK = { height: 24, d: "M16.5 0C16.5 12 4.5 12 4.5 24" };
 
 /*
 The whole timeline is revealed by one sweep line. It sits at the reveal line of
@@ -178,8 +178,8 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
 
   return (
     <li
-      className={`timeline-item flex gap-4 ${onBranch ? "is-branch" : ""} ${
-        isLast ? "" : "pb-8"
+      className={`timeline-item flex gap-3 ${onBranch ? "is-branch" : ""} ${
+        isLast ? "" : "pb-7"
       }`}
     >
       <div className="flex shrink-0 gap-2">
@@ -211,7 +211,8 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
         </span>
       </div>
 
-      <div className="flex-1 min-w-0">
+      {/* The card starts 4px into the row, so its top is level with the dot's */}
+      <div className="flex-1 min-w-0 pt-1">
         {alongside && (
           <motion.p
             className="timeline-branch"
