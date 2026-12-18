@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { motion } from "framer-motion";
-import { REVEAL_MARGIN } from "app/components/timeline";
+import { useScrollReveal } from "app/components/scroll-reveal";
 
 interface ProjectCardProps {
   name: string;
@@ -29,12 +29,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   featured = false,
 }) => {
   const hasLinks = Boolean(githubUrl || demoUrl);
+  const cardRef = useRef<HTMLElement>(null);
+  const reveal = useScrollReveal(cardRef);
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 8 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: REVEAL_MARGIN }}
+      ref={cardRef}
+      initial={false}
+      animate={{ opacity: reveal.opacity, y: reveal.y }}
       transition={{ duration: 0.4, delay: Math.min(index, 5) * 0.05, ease: EASE }}
       className={`card overflow-hidden flex flex-col ${featured ? "md:col-span-2" : ""}`}
     >

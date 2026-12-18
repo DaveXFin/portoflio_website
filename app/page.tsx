@@ -2,6 +2,7 @@ import WorkExperienceCard from "app/components/experience";
 import ProfileHeader from "app/components/profile-header";
 import { Timeline, TimelineItem } from "app/components/timeline";
 import ProjectCard from "app/components/project-card";
+import { ScrollDirectionProvider } from "app/components/scroll-reveal";
 import TranslationDemo from "app/components/translation-demo";
 
 export default function Page() {
@@ -73,6 +74,24 @@ export default function Page() {
     },
   ];
 
+  // "2021.06 – 2021.08" becomes its start and end. A role still running has no end yet.
+  const span = (period: string) => {
+    const [start, end] = period.split(/\s*[–-]\s*/);
+    return { start, end: end === "now" ? "9999.12" : end };
+  };
+
+  // A role that started and ended while the role listed above it was running
+  // ran in parallel with it, so the timeline draws it on a side branch
+  const ranAlongside = (index: number) => {
+    const above = experiences[index - 1];
+    if (!above) return undefined;
+    const outer = span(above.period);
+    const inner = span(experiences[index].period);
+    return inner.start >= outer.start && inner.end <= outer.end
+      ? above.company
+      : undefined;
+  };
+
   const projects = [
     {
       name: "Travel Buddy",
@@ -93,59 +112,62 @@ export default function Page() {
   ];
 
   return (
-    <section>
-      <ProfileHeader />
+    <ScrollDirectionProvider>
+      <section>
+        <ProfileHeader />
 
-      <h2 className="intro-title mb-8 text-2xl font-medium tracking-tight">
-        Work experience
-      </h2>
+        <h2 className="intro-title mb-8 text-2xl font-medium tracking-tight">
+          Work experience
+        </h2>
 
-      <Timeline>
-        {experiences.map((exp, index) => (
-          <TimelineItem
-            key={index}
-            index={index}
-            isLast={index === experiences.length - 1}
-            year={
-              exp.period.slice(0, 4) !== experiences[index - 1]?.period.slice(0, 4)
-                ? exp.period.slice(0, 4)
-                : undefined
-            }
-            current={exp.period.endsWith("now")}
-          >
-            <WorkExperienceCard
-              title={exp.title}
-              company={exp.company}
-              period={exp.period}
-              description={exp.description}
-              details={exp.details}
-              logoUrl={exp.logoUrl || undefined}
-              demo={"demo" in exp ? exp.demo : undefined}
-              techStack={"techStack" in exp ? exp.techStack : undefined}
+        <Timeline>
+          {experiences.map((exp, index) => (
+            <TimelineItem
+              key={index}
+              index={index}
+              isLast={index === experiences.length - 1}
+              year={
+                exp.period.slice(0, 4) !== experiences[index - 1]?.period.slice(0, 4)
+                  ? exp.period.slice(0, 4)
+                  : undefined
+              }
+              current={exp.period.endsWith("now")}
+              alongside={ranAlongside(index)}
+            >
+              <WorkExperienceCard
+                title={exp.title}
+                company={exp.company}
+                period={exp.period}
+                description={exp.description}
+                details={exp.details}
+                logoUrl={exp.logoUrl || undefined}
+                demo={"demo" in exp ? exp.demo : undefined}
+                techStack={"techStack" in exp ? exp.techStack : undefined}
+              />
+            </TimelineItem>
+          ))}
+        </Timeline>
+
+        <h2 className="intro-title mt-12 mb-8 text-2xl font-medium tracking-tight">
+          Projects
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          {projects.map((project, index) => (
+            <ProjectCard
+              key={index}
+              index={index}
+              featured={index === 0 && projects.length % 2 === 1}
+              name={project.name}
+              description={project.description}
+              techStack={project.techStack}
+              githubUrl={project.githubUrl || undefined}
+              demoUrl={project.demoUrl || undefined}
+              imageUrl={project.imageUrl || undefined}
             />
-          </TimelineItem>
-        ))}
-      </Timeline>
-
-      <h2 className="intro-title mt-12 mb-8 text-2xl font-medium tracking-tight">
-        Projects
-      </h2>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        {projects.map((project, index) => (
-          <ProjectCard
-            key={index}
-            index={index}
-            featured={index === 0 && projects.length % 2 === 1}
-            name={project.name}
-            description={project.description}
-            techStack={project.techStack}
-            githubUrl={project.githubUrl || undefined}
-            demoUrl={project.demoUrl || undefined}
-            imageUrl={project.imageUrl || undefined}
-          />
-        ))}
-      </div>
-    </section>
+          ))}
+        </div>
+      </section>
+    </ScrollDirectionProvider>
   );
 }
