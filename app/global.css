@@ -148,9 +148,10 @@ html:not(.dark) body {
 }
 
 /* Timeline, drawn as a git history graph. Roles are commits on the main lane;
-   a role that ran in parallel with another sits on a side branch 16px to the
+   a role that ran in parallel with another sits on a side branch 12px to the
    right, which leaves the main lane above its row and rejoins it below.
-   Each dot sits level with the first line of its card title (36px down). */
+   Each dot sits beside the top of its card, with their top edges level, 4px
+   into the row. */
 :root {
   --timeline-line: #7c7c7c;
   --timeline-dot: #737373;
@@ -168,7 +169,6 @@ html:not(.dark) body {
 .timeline-year {
   align-self: flex-start;
   width: 40px;
-  margin-top: 28px;
   padding: 0 4px;
   border-radius: 4px;
   background-color: var(--page-bg);
@@ -184,50 +184,56 @@ html:not(.dark) body {
   background-color: transparent;
 }
 
+/* On a side-branch row the card, and so the dot, sits 24px lower */
+.timeline-item.is-branch .timeline-year {
+  margin-top: 24px;
+}
+
+/* The graph gutter. It holds both lanes on every row, the main lane at x 4.5
+   and the side lane at x 16.5, so every card starts at the same left edge
+   whichever lane its dot is on. */
 .timeline-marker {
   position: relative;
   display: block;
-  width: 9px;
+  width: 21px;
 }
 
-/* A side-branch row adds the second lane, which also indents its card */
-.timeline-item.is-branch .timeline-marker {
-  width: 25px;
-}
-
-/* Main lane: runs from this row's dot level to the next row's, which is the
-   32px row gap plus 36px. It passes straight through a side-branch row. */
+/* Main lane: runs from the centre of this row's dot to the centre of the next
+   row's, which is the 28px row gap plus 8px. It passes straight through a
+   side-branch row. */
 .timeline-line {
   position: absolute;
   left: 4px;
-  top: 36px;
-  bottom: -68px;
+  top: 8px;
+  bottom: -36px;
   width: 1px;
 }
 
-/* Side lane: from the branch dot to just under the card */
+/* Side lane: from the branch dot to 8px under the card */
 .timeline-line.is-side {
-  left: 20px;
-  top: 60px;
-  bottom: -4px;
+  left: 16px;
+  top: 32px;
+  bottom: -8px;
 }
 
 /* The pieces that carry a line between the two lanes. They sit in the gaps
-   between rows. Sizes match the paths in timeline.tsx. */
+   between cards: the first leaves the main lane under the card above, the
+   second rejoins it at the top of the next dot. Sizes match the paths in
+   timeline.tsx. */
 .timeline-curve {
   position: absolute;
   left: 0;
   display: block;
-  width: 25px;
+  width: 21px;
 }
 
 .timeline-curve.is-out {
-  top: -28px;
-  height: 88px;
+  top: -24px;
+  height: 56px;
 }
 
 .timeline-curve.is-back {
-  top: calc(100% + 4px);
+  top: calc(100% + 8px);
   height: 24px;
 }
 
@@ -254,8 +260,8 @@ html:not(.dark) body {
 }
 
 .timeline-item.is-branch .timeline-dot {
-  left: 16px;
-  top: 56px;
+  left: 12px;
+  top: 28px;
 }
 
 .timeline-line-fill {
@@ -268,7 +274,7 @@ html:not(.dark) body {
 .timeline-dot {
   position: absolute;
   left: 0;
-  top: 32px;
+  top: 4px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
