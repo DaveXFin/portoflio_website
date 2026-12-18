@@ -43,20 +43,33 @@ export const ScrollDirectionProvider: React.FC<{ children: React.ReactNode }> = 
 };
 
 /* The line in the viewport (85% down) where things appear and disappear. The
-   timeline draws its line against the same point, so a dot, its year and its
-   card arrive together. REVEAL_MARGIN is the same line as an observer margin. */
+   timeline sweeps its graph against the same point. REVEAL_MARGIN is the same
+   line as an observer margin. */
 export const REVEAL_LINE = 0.85;
 const REVEAL_MARGIN = "0px 0px -15% 0px";
 
 /* How far, in pixels, an element travels as it fades in or out */
-const REVEAL_OFFSET = 12;
+export const REVEAL_OFFSET = 12;
+
+/* The values an element animates to, and how long it waits before it starts */
+export interface Reveal {
+  shown: boolean;
+  opacity: number;
+  y: number;
+  delay: number;
+}
+
+/* Set by a timeline row for the card inside it. The row shows the card only
+   once the line has reached the row's dot, so the card must not decide for
+   itself when to appear. */
+export const RowRevealContext = createContext<Reveal | null>(null);
 
 /*
 Fades an element in as it scrolls into view and out as it leaves, moving with
 the scroll: it rises into place when the page scrolls down and settles down
 into place when the page scrolls up. Returns the values to animate to.
 */
-export function useScrollReveal(ref: React.RefObject<Element | null>) {
+export function useScrollReveal(ref: React.RefObject<Element | null>): Reveal {
   const direction = useContext(ScrollDirectionContext);
   const reduceMotion = useReducedMotion();
   const inView = useInView(ref, { margin: REVEAL_MARGIN });
@@ -80,5 +93,10 @@ export function useScrollReveal(ref: React.RefObject<Element | null>) {
   // ever been seen, that is whichever side the scroll is heading toward.
   const side = exit !== 0 ? exit : direction === "down" ? 1 : -1;
 
-  return { shown, opacity: shown ? 1 : 0, y: shown ? 0 : side * REVEAL_OFFSET };
+  return {
+    shown,
+    opacity: shown ? 1 : 0,
+    y: shown ? 0 : side * REVEAL_OFFSET,
+    delay: 0,
+  };
 }

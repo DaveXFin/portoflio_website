@@ -3,9 +3,9 @@ A reusable Work Experience Card component for displaying job roles with title, c
 */
 "use client";
 
-import React, { useId, useRef, useState } from "react";
+import React, { useContext, useId, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { useScrollReveal } from "app/components/scroll-reveal";
+import { RowRevealContext, useScrollReveal } from "app/components/scroll-reveal";
 
 interface WorkExperienceCardProps {
   title: string;
@@ -35,7 +35,10 @@ const WorkExperienceCard: React.FC<WorkExperienceCardProps> = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const detailsId = useId();
   const cardRef = useRef<HTMLElement>(null);
-  const reveal = useScrollReveal(cardRef);
+  // In the timeline the row decides when the card shows, so that it waits for
+  // the line to reach its dot. Anywhere else the card reveals on its own.
+  const ownReveal = useScrollReveal(cardRef);
+  const reveal = useContext(RowRevealContext) ?? ownReveal;
   const toggle = () => setIsExpanded((open) => !open);
 
   return (
@@ -43,7 +46,7 @@ const WorkExperienceCard: React.FC<WorkExperienceCardProps> = ({
       ref={cardRef}
       initial={false}
       animate={{ opacity: reveal.opacity, y: reveal.y }}
-      transition={{ duration: 0.4, ease: EASE }}
+      transition={{ duration: 0.4, ease: EASE, delay: reveal.delay }}
       className={`card p-6 ${details ? "card-interactive" : ""}`}
       onClick={details ? toggle : undefined}
     >

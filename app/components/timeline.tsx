@@ -1,14 +1,28 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   motion,
+  type MotionValue,
+  useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
-import { REVEAL_LINE, useScrollReveal } from "app/components/scroll-reveal";
+import {
+  REVEAL_LINE,
+  REVEAL_OFFSET,
+  RowRevealContext,
+} from "app/components/scroll-reveal";
 
 interface TimelineItemProps {
   children: React.ReactNode;
@@ -24,8 +38,20 @@ interface TimelineItemProps {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/* Heavily damped, so the graph eases toward the scroll position without bouncing */
-const LINE_SPRING = { stiffness: 120, damping: 24, restDelta: 0.001 };
+/* About critically damped, so the sweep eases after the scroll and settles
+   without bouncing. It works in page pixels, hence the pixel-sized rest values. */
+const SWEEP_SPRING = { stiffness: 200, damping: 30, restDelta: 0.5, restSpeed: 2 };
+
+/* The card follows its dot by this many seconds, so the order reads as line,
+   then dot, then card */
+const CARD_DELAY = 0.1;
+
+/* Once a row is showing, the sweep has to back off this far above its dot
+   before the row hides again, so a small scroll jitter does not make it blink */
+const HIDE_SLACK = 8;
+
+/* Half the dot's 9px size, as set on .timeline-dot */
+const DOT_RADIUS = 4.5;
 
 /*
 The graph has two lanes 16px apart: the main lane at x 4.5 and the side branch
@@ -39,21 +65,40 @@ const BRANCH_OUT = { height: 88, d: "M4.5 0C4.5 12 20.5 12 20.5 24V88" };
 const BRANCH_BACK = { height: 24, d: "M20.5 0C20.5 12 4.5 12 4.5 24" };
 
 /*
-How much of a piece of the graph is drawn, from 0 to 1. It follows the scroll
-position in both directions: a piece fills in while the reveal line crosses it.
-The spring keeps wheel steps and direction changes from making it jump.
+The whole timeline is revealed by one sweep line. It sits at the reveal line of
+the viewport and eases after the scroll through a spring. Everything above it
+is drawn and shown and everything below it is not, so a card can never appear
+before the line has reached its dot, however fast the page is scrolled.
 */
+interface Sweep {
+  /** Where the sweep line is on the page, in pixels from the top */
+  at: MotionValue<number>;
+  /** Changes when the timeline changes size, so positions are read again */
+  layout: MotionValue<number>;
+}
+
+const SweepContext = createContext<Sweep | null>(null);
+
+function useSweep() {
+  const sweep = useContext(SweepContext);
+  if (!sweep) throw new Error("TimelineItem must be rendered inside Timeline");
+  return sweep;
+}
+
+/* How much of a piece of the graph is above the sweep line, from 0 to 1 */
 function useDrawn(ref: React.RefObject<HTMLElement | null>) {
+  const { at, layout } = useSweep();
   const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: [`start ${REVEAL_LINE}`, `end ${REVEAL_LINE}`],
+
+  return useTransform([at, layout], ([sweepAt]: number[]) => {
+    if (reduceMotion) return 1;
+    const piece = ref.current;
+    if (!piece) return 0;
+    const box = piece.getBoundingClientRect();
+    if (box.height === 0) return 0;
+    const top = box.top + window.scrollY;
+    return Math.min(1, Math.max(0, (sweepAt - top) / box.height));
   });
-  const eased = useSpring(scrollYProgress, LINE_SPRING);
-  // A fast flick can carry the spring past either end, so keep it in range
-  return useTransform(eased, (value) =>
-    reduceMotion ? 1 : Math.min(1, Math.max(0, value))
-  );
 }
 
 /* A straight piece of a lane. It stretches with the card beside it. */
@@ -95,6 +140,9 @@ const Curve: React.FC<{ className: string; height: number; d: string }> = ({
 One row of the graph. Every row but the last draws the main lane from its own
 dot level to the next row's, so the lane always runs through the centre of the
 dots. A row on a side branch adds the loop out to the second lane and back.
+
+The row stays hidden until the sweep line touches its dot. Then the dot and the
+year appear, and the card follows a moment later.
 */
 export const TimelineItem: React.FC<TimelineItemProps> = ({
   children,
@@ -103,13 +151,33 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
   current = false,
   alongside,
 }) => {
-  const itemRef = useRef<HTMLLIElement>(null);
-  const reveal = useScrollReveal(itemRef);
+  const { at, layout } = useSweep();
+  const reduceMotion = useReducedMotion();
+  const dotRef = useRef<HTMLSpanElement>(null);
+  const [reached, setReached] = useState(false);
   const onBranch = Boolean(alongside);
+
+  const check = () => {
+    const dot = dotRef.current;
+    if (!dot) return;
+    const box = dot.getBoundingClientRect();
+    // Measured from the centre, because the dot is scaled down while hidden
+    const dotTop = box.top + box.height / 2 - DOT_RADIUS + window.scrollY;
+    setReached((was) => at.get() >= dotTop - (was ? HIDE_SLACK : 0));
+  };
+  useMotionValueEvent(at, "change", check);
+  useMotionValueEvent(layout, "change", check);
+
+  const shown = reached || Boolean(reduceMotion);
+  const opacity = shown ? 1 : 0;
+  const y = shown ? 0 : REVEAL_OFFSET;
+  const cardReveal = useMemo(
+    () => ({ shown, opacity, y, delay: shown ? CARD_DELAY : 0 }),
+    [shown, opacity, y]
+  );
 
   return (
     <li
-      ref={itemRef}
       className={`timeline-item flex gap-4 ${onBranch ? "is-branch" : ""} ${
         isLast ? "" : "pb-8"
       }`}
@@ -118,7 +186,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
         <motion.span
           className="timeline-year hidden sm:block"
           initial={false}
-          animate={{ opacity: reveal.opacity, y: reveal.y }}
+          animate={{ opacity, y }}
           transition={{ duration: 0.4, ease: EASE }}
         >
           {year}
@@ -134,9 +202,10 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
             </>
           )}
           <motion.span
+            ref={dotRef}
             className={`timeline-dot ${current ? "is-current" : ""}`}
             initial={false}
-            animate={{ opacity: reveal.opacity, scale: reveal.shown ? 1 : 0.6 }}
+            animate={{ opacity, scale: shown ? 1 : 0.6 }}
             transition={{ duration: 0.4, ease: EASE }}
           />
         </span>
@@ -147,18 +216,58 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
           <motion.p
             className="timeline-branch"
             initial={false}
-            animate={{ opacity: reveal.opacity, y: reveal.y }}
+            animate={{ opacity, y }}
             transition={{ duration: 0.4, ease: EASE }}
           >
             Alongside {alongside}
           </motion.p>
         )}
-        {children}
+        <RowRevealContext.Provider value={cardReveal}>
+          {children}
+        </RowRevealContext.Provider>
       </div>
     </li>
   );
 };
 
 export const Timeline: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  return <ol className="timeline">{children}</ol>;
+  const listRef = useRef<HTMLOListElement>(null);
+  const { scrollY } = useScroll();
+  const goal = useMotionValue(0);
+  const at = useSpring(goal, SWEEP_SPRING);
+  const layout = useMotionValue(0);
+  const sweep = useMemo(() => ({ at, layout }), [at, layout]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    const revealLine = () => window.scrollY + window.innerHeight * REVEAL_LINE;
+
+    // Start at the top of what is on screen, so that only the visible part of
+    // the timeline animates in and everything above it is already drawn
+    const listTop = list ? list.getBoundingClientRect().top + window.scrollY : 0;
+    at.jump(Math.min(revealLine(), Math.max(listTop, window.scrollY)));
+
+    const follow = () => goal.set(revealLine());
+    follow();
+    const stopFollowing = scrollY.on("change", follow);
+    window.addEventListener("resize", follow);
+
+    // A card opening or closing moves everything below it
+    const observer = new ResizeObserver(() => layout.set(layout.get() + 1));
+    if (list) observer.observe(list);
+
+    return () => {
+      stopFollowing();
+      window.removeEventListener("resize", follow);
+      observer.disconnect();
+    };
+  }, [scrollY, goal, at, layout]);
+
+  return (
+    <SweepContext.Provider value={sweep}>
+      <ol ref={listRef} className="timeline">
+        {children}
+      </ol>
+    </SweepContext.Provider>
+  );
 };
