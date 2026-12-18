@@ -1073,4 +1073,26 @@ table {
 .title {
   text-wrap: balance;
 }
+/* Page curtain: square tiles that cover the screen while the route changes
+   between the home page and the blog. See app/components/page-curtain.tsx. */
+:root {
+  --curtain: #111111;
+}
 
+.dark {
+  --curtain: #1E3A6E;
+}
+
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+}
+
+/* The 1px spread closes the hairline gaps that fractional tile sizes leave */
+.page-curtain-tile {
+  opacity: 0;
+  background-color: var(--curtain);
+  box-shadow: 0 0 0 1px var(--curtain);
+}

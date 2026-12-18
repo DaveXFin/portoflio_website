@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import ThemeToggle from './themetoggle'
 import { motion } from 'framer-motion'
+import { useCurtainNavigate } from './page-curtain'
 
 const navItems = {
   '/': {
@@ -19,6 +20,7 @@ const navItems = {
 
 export function Navbar() {
   const pathname = usePathname()
+  const navigate = useCurtainNavigate()
 
   return (
     <aside className="-ml-[8px] mb-16 tracking-tight">
@@ -42,6 +44,22 @@ export function Navbar() {
                 >
                   <Link
                     href={path}
+                    onClick={(event) => {
+                      // A click on the current page, or one that opens a new
+                      // tab or window, is left to the browser
+                      if (
+                        isActive ||
+                        event.button !== 0 ||
+                        event.metaKey ||
+                        event.ctrlKey ||
+                        event.shiftKey ||
+                        event.altKey
+                      ) {
+                        return
+                      }
+                      event.preventDefault()
+                      navigate(path)
+                    }}
                     className={`nav-link relative py-2 px-4 rounded-md transition-all duration-300 ${
                       isActive ? 'nav-link-active' : ''
                     }`}

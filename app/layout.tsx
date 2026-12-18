@@ -10,6 +10,7 @@ import { baseUrl } from './sitemap'
 import { ThemeProvider } from "next-themes"
 import { Providers } from './providers'
 import GlitchBackground from './components/GlitchBackground'
+import { PageCurtain } from './components/page-curtain'
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -59,13 +60,15 @@ export default function RootLayout({
         <Providers>
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
             <GlitchBackground />
-            <main className="flex-auto min-w-0 mt-6 flex flex-col px-2 md:px-0">
-              <Navbar />
-              {children}
-              <Footer />
-              <Analytics />
-              <SpeedInsights />
-            </main>
+            <PageCurtain>
+              <main className="flex-auto min-w-0 mt-6 flex flex-col px-2 md:px-0">
+                <Navbar />
+                {children}
+                <Footer />
+                <Analytics />
+                <SpeedInsights />
+              </main>
+            </PageCurtain>
           </ThemeProvider>
         </Providers>
       </body>
